@@ -1,0 +1,327 @@
+{
+  "project": "PANDECTA",
+  "era": "肇垠",
+  "constitution": {
+    "id": "CON-1.0",
+    "title": "世界宪法",
+    "modules": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J"
+    ],
+    "anchors": [
+      "CON-J-01",
+      "CON-J-02",
+      "CON-J-13",
+      "CON-J-14",
+      "CON-J-15",
+      "CON-J-20"
+    ],
+    "ambiguity_slots": 3
+  },
+  "compilations": [
+    {
+      "id": "COM-001",
+      "title": "首纪编年",
+      "note": "13 条，时序编次"
+    },
+    {
+      "id": "COM-002",
+      "title": "首纪编年·续编（层级编次）",
+      "note": "20 条"
+    }
+  ],
+  "entries": [
+    {
+      "id": "GEO-R1-001",
+      "type": "GEO",
+      "title": "第一大区方志",
+      "file": "canon/GEO-R1-001-第一大区方志.md",
+      "summary": "森哈大区 31,968 平方公里、6,100 户 30,540 口、耕田 1,420 万亩、岁赋 532,500 科朗；第十四号界石与沙洲两争",
+      "refs": [
+        "CON-C-01",
+        "CON-C-02",
+        "CON-C-03",
+        "CON-C-04",
+        "CON-C-05",
+        "CON-C-06",
+        "CON-D-05",
+        "CON-G-01",
+        "CON-J-02",
+        "CON-J-13",
+        "CON-J-14",
+        "TEC-P1-001",
+        "GEO-P1-002"
+      ]
+    },
+    {
+      "id": "INS-L-001",
+      "type": "INS",
+      "title": "首纪田赋律",
+      "file": "canon/INS-L-001-首纪田赋律（节录）.md",
+      "summary": "补界每三里 1 科朗；亩＝512 ㎡；每亩岁纳 1.2 公斤＝3 岑 7 分 5 厘；第四条残行",
+      "refs": [
+        "GEO-R1-001",
+        "CON-J-14",
+        "CON-J-15",
+        "CON-C-02",
+        "CON-G-02",
+        "CON-I-03",
+        "CON-I-04"
+      ]
+    },
+    {
+      "id": "LEX-W-00001",
+      "type": "LEX",
+      "title": "森哈（Senha）",
+      "file": "canon/LEX-W-00001-森哈（Senha）.md",
+      "summary": "sen·ha 两音节；不以 -or/-ma/-an/-un 收尾，故为专名",
+      "refs": [
+        "CON-E-01",
+        "CON-E-02",
+        "CON-E-03",
+        "CON-F-01",
+        "CON-F-04",
+        "CON-J-13",
+        "GEO-R1-001",
+        "INS-L-001"
+      ]
+    },
+    {
+      "id": "LEX-P1-002",
+      "type": "LEX",
+      "title": "词条：科朗",
+      "file": "canon/LEX-P1-002-词条：科朗.md",
+      "summary": "Kolan；ko·lan；1 科朗＝10 记＝100 岑＝1,000 分＝32 公斤粮；词源两说",
+      "refs": [
+        "LEX-W-00001",
+        "CON-J-14",
+        "CON-J-15",
+        "INS-L-001",
+        "CON-E-01",
+        "CON-E-02",
+        "CON-F-01",
+        "CON-I-04",
+        "GEO-R1-001"
+      ]
+    },
+    {
+      "id": "CHR-Y0001-001",
+      "type": "CHR",
+      "title": "纪元元年首事件：双魄合璧定纪",
+      "file": "canon/CHR-Y0001-001-纪元元年首事件：双魄合璧定纪.md",
+      "summary": "肇垠元年·启元月·一日；观象台 12 人、漏刻台 8 人；颁历、律、志",
+      "refs": [
+        "CON-A-01",
+        "CON-A-05",
+        "CON-B-01",
+        "CON-B-02",
+        "CON-B-03",
+        "CON-B-04",
+        "CON-B-06",
+        "CON-C-01",
+        "CON-C-02",
+        "CON-I-03",
+        "CON-I-04",
+        "CON-I-05",
+        "CON-J-01",
+        "CON-J-02",
+        "GEO-R1-001",
+        "INS-L-001",
+        "LEX-W-00001"
+      ]
+    },
+    {
+      "id": "BIO-P1-001",
+      "type": "BIO",
+      "title": "垦长塔·岑禾·乌里",
+      "file": "canon/BIO-P1-001-垦长塔·岑禾·乌里.md",
+      "summary": "生元年·启元月·十二日，卒五十七年·闭户月·十六日；垦田 96 万亩；田宅 220 亩析 132/88",
+      "refs": [
+        "CHR-Y0001-001",
+        "GEO-R1-001",
+        "INS-L-001",
+        "CON-D-01",
+        "CON-D-05",
+        "CON-F-02",
+        "CON-G-02",
+        "CON-G-04",
+        "CON-G-05",
+        "CON-I-03"
+      ]
+    },
+    {
+      "id": "BIO-P1-002",
+      "type": "BIO",
+      "title": "塔氏家支：承祀田三房",
+      "file": "canon/BIO-P1-002-塔氏家支：承祀田三房.md",
+      "summary": "阔兰 300 亩析 120/90/90；承祀田 20 亩两世长房世守；承祀之议",
+      "refs": [
+        "CON-G-02",
+        "CON-G-03",
+        "CON-G-05",
+        "CON-D-01",
+        "CON-F-02",
+        "CON-I-04",
+        "CON-J-14",
+        "CON-J-15",
+        "INS-L-001",
+        "GEO-R1-001",
+        "CHR-Y0001-001",
+        "BIO-P1-001",
+        "TEC-P1-001"
+      ]
+    },
+    {
+      "id": "TEC-P1-001",
+      "type": "TEC",
+      "title": "丰水渠：渠闸与漕运",
+      "file": "canon/TEC-P1-001-丰水渠：渠闸与漕运.md",
+      "summary": "96 公里＝300 里；十二闸；水轮 2 具径 11 公尺；岁运 48 万斗",
+      "refs": [
+        "GEO-R1-001",
+        "CON-C-04",
+        "CON-C-05",
+        "CON-H-01",
+        "CON-H-03",
+        "CON-H-04",
+        "CON-H-05",
+        "CON-J-15"
+      ]
+    },
+    {
+      "id": "TEC-P1-002",
+      "type": "TEC",
+      "title": "阔尔玛北坡铁砂炉",
+      "file": "canon/TEC-P1-002-阔尔玛北坡铁砂炉.md",
+      "summary": "含铁 32%–41%；12 炉岁产铁 184.32 万斤；炉温上限对禁技 1,350℃",
+      "refs": [
+        "CON-C-03",
+        "CON-C-05",
+        "CON-H-01",
+        "CON-H-02",
+        "CON-H-03",
+        "CON-I-03",
+        "CON-J-15",
+        "CON-J-20"
+      ]
+    },
+    {
+      "id": "FOL-P1-001",
+      "type": "FOL",
+      "title": "双魄合璧谣",
+      "file": "canon/FOL-P1-001-双魄合璧谣.md",
+      "summary": "六章民谣，采录者塔·岑禾·苏里，肇垠五十年·三月·四日",
+      "refs": [
+        "CHR-Y0001-001",
+        "CON-A-01",
+        "CON-B-01",
+        "CON-B-02",
+        "CON-B-04",
+        "CON-B-05",
+        "CON-I-03",
+        "CON-J-01"
+      ]
+    },
+    {
+      "id": "FOL-P1-002",
+      "type": "FOL",
+      "title": "界石书：森哈致科拉德",
+      "file": "canon/FOL-P1-002-界石书：森哈致科拉德.md",
+      "summary": "肇垠三十三年·八月·二日；补界费 43 科朗 75 岑各半；钞件尾残",
+      "refs": [
+        "GEO-R1-001",
+        "CON-C-02",
+        "CON-I-04",
+        "INS-L-001"
+      ]
+    },
+    {
+      "id": "AUD-C-00001",
+      "type": "AUD",
+      "title": "森哈赋律与方志互证补边考",
+      "file": "canon/AUD-C-00001-森哈赋律与方志互证补边考.md",
+      "summary": "两互异、两互证；界石方位与授田折纳存疑",
+      "refs": [
+        "GEO-R1-001",
+        "INS-L-001",
+        "CON-C-02",
+        "CON-D-05",
+        "CON-I-03",
+        "CON-I-04",
+        "CON-J-14"
+      ]
+    },
+    {
+      "id": "AUD-P1-001",
+      "type": "AUD",
+      "title": "第十四号界石考",
+      "file": "canon/AUD-P1-001-第十四号界石考.md",
+      "summary": "两志并列不裁；重勘连线中点落于旧沙洲；依 CON-I-04 列存疑",
+      "refs": [
+        "GEO-R1-001",
+        "CON-C-02",
+        "CON-I-03",
+        "CON-I-04",
+        "INS-L-001"
+      ]
+    },
+    {
+      "id": "AUD-P1-002",
+      "type": "AUD",
+      "title": "双魄合璧月日考",
+      "file": "canon/AUD-P1-002-双魄合璧月日考.md",
+      "summary": "官历三证胜残卷孤证；从官历",
+      "refs": [
+        "CHR-Y0001-001",
+        "CON-A-01",
+        "CON-A-05",
+        "CON-B-03",
+        "CON-I-03",
+        "CON-I-04",
+        "CON-J-01"
+      ]
+    },
+    {
+      "id": "GEO-P1-002",
+      "type": "GEO",
+      "title": "森哈城志",
+      "file": "canon/GEO-P1-002-森哈城志.md",
+      "summary": "城周 3,200 公尺、城墙高 9 公尺、城门 6、1,100 户 5,500 口、为里 110、城郊田 68,000 亩",
+      "refs": [
+        "GEO-R1-001",
+        "CON-J-13",
+        "CON-G-01",
+        "CON-H-05",
+        "CON-G-06",
+        "CON-C-05",
+        "CON-I-04"
+      ]
+    }
+  ],
+  "coverage": {
+    "CON": "固化(10 模块)",
+    "COM": 2,
+    "GEO": 2,
+    "LEX": 2,
+    "INS": 1,
+    "CHR": 1,
+    "BIO": 2,
+    "TEC": 2,
+    "FOL": 2,
+    "AUD": 3,
+    "total_entries": 18
+  },
+  "audit": {
+    "verdict": "PASS",
+    "quality_score": 0.92,
+    "hard_conflicts": 0
+  }
+}
