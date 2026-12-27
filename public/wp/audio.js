@@ -106,10 +106,29 @@ export function createAudio() {
     for (const [k, v] of parts) tone(freq * k, { a: 0.006, d: dur / Math.sqrt(k), peak: peak * v, delay });
   }
 
+  // 页面切到后台（标签页隐藏 / 窗口最小化）时挂起音频上下文，回到前台再恢复；
+  // 不销毁任何节点，因此环境音的调制相位不会重置。
+  function setActive(on) {
+    if (!ctx) return;
+    if (!on) {
+      if (ctx.state === "running") ctx.suspend();
+    } else if (!muted && ctx.state === "suspended") {
+      ctx.resume();
+    }
+  }
+
   return {
     resume,
+    setActive,
+    get state() { return ctx ? ctx.state : "none"; },
     get muted() { return muted; },
-    toggleMute() { muted = !muted; if (master) master.gain.setTargetAtTime(muted ? 0 : 0.7, ctx.currentTime, 0.05); return muted; },
+    toggleMute() {
+      muted = !muted;
+      if (master) master.gain.setTargetAtTime(muted ? 0 : 0.7, ctx.currentTime, 0.05);
+      // 曾在静音状态下切过后台：取消静音时若上下文仍挂起且页面在前台，则恢复
+      if (!muted && started && ctx.state === "suspended" && !document.hidden) ctx.resume();
+      return muted;
+    },
     step(ground = 0) {
       // ground: 0 草土 / 1 石桥 / 2 木板 / 3 沙
       const f = [520, 1300, 320, 2400][ground % 4] || 520;

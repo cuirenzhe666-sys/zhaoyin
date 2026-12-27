@@ -10,6 +10,7 @@
 // ————————————————————————————————————————————————
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import * as TX from "./textures.js";
 import { SHARDS, STONES, DISPUTE_SPOTS, SITES, WORLD_META } from "./data.js";
 
@@ -479,6 +480,12 @@ function buildLights(scene) {
 // ————————————————————————————————————————————————
 function rbox(w, h, d, r = 0.08, seg = 3) {
   return new RoundedBoxGeometry(w, h, d, seg, Math.min(r, w / 2.05, h / 2.05, d / 2.05));
+}
+
+// 带朝向的矩形碰撞体（民居等）：bw / bd 为半宽 / 半深（局部 x / z，已含台基外沿），rot 为 rotation.y；
+// 仍保留圆半径 r 供统计与镜头兜底。player.js 对带 bw 的碰撞体按矩形推挤与遮挡。
+function boxCol(x, z, w, d, rot, r, kind, pad = 0.18) {
+  return { x, z, r, kind, bw: w / 2 + pad, bd: d / 2 + pad, rot };
 }
 
 function buildMaterials() {
@@ -968,6 +975,21 @@ function buildCanal(M, scene, colliders, updaters, waterMats) {
       st.rotation.y = Math.PI / 2;
       colliders.push({ x: wx, z: wz, r: 1.15, kind: "stone" });
     }
+    // 桥栏碰撞：顺桥两条矩形（局部 z=±2.42，半长 10.25、半厚 0.1）；栏杆仅高 1.2 m，不参与镜头遮挡
+    {
+      const railRot = bridgeRotY(b);
+      for (const sz of [-2.42, 2.42]) {
+        const [rx, rz] = bridgeLocal(b, 0, sz);
+        const rc = boxCol(rx, rz, 20.5, 0.2, railRot, 0.6, "rail", 0);
+        rc.noCam = true;
+        colliders.push(rc);
+      }
+      // 绞盘二具（桥面局部 (±2.7, 1.45)）：底座半径 0.72，推杆在外；按圆阻挡，不参与镜头遮挡
+      for (const sx of [-2.7, 2.7]) {
+        const [wx2, wz2] = bridgeLocal(b, sx, 1.45);
+        colliders.push({ x: wx2, z: wz2, r: 0.86, kind: "winch", noCam: true });
+      }
+    }
     g.add(bg);
   }
 
@@ -1013,7 +1035,8 @@ function buildCanal(M, scene, colliders, updaters, waterMats) {
       // 轴承座立柱与磨坊小棚（岸侧）
       const bankX = p.x + nx * side * 8.2, bankZ = p.z + nz * side * 8.2;
       const by = heightAt(bankX, bankZ);
-      const hut = new THREE.Group(); hut.position.set(bankX, by, bankZ); hut.rotation.y = Math.atan2(p.tx, p.tz);
+      const hutRot = Math.atan2(p.tx, p.tz);
+      const hut = new THREE.Group(); hut.position.set(bankX, by, bankZ); hut.rotation.y = hutRot;
       meshAdd(hut, rbox(4.2, 0.35, 5.4, 0.07, 2), M.stoneDark, 0, 0.17, 0);
       for (const sx of [-1.8, 1.8]) for (const sz of [-2.3, 2.3]) meshAdd(hut, rbox(0.26, 2.9, 0.26, 0.05, 2), M.woodDark, sx, 1.75, sz);
       const roof = new THREE.Mesh(hipRoof(4.2, 5.4, 1.5, 0.45, M.roof), M.roof);
@@ -1023,7 +1046,7 @@ function buildCanal(M, scene, colliders, updaters, waterMats) {
       meshAdd(hut, new THREE.CylinderGeometry(0.82, 0.82, 0.26, 20), M.stoneDark, -0.2, 1.28, 0.7);
       meshAdd(hut, new THREE.CylinderGeometry(0.3, 0.34, 0.5, 14), M.woodDark, -0.2, 0.72, 0.7);
       g.add(hut);
-      colliders.push({ x: bankX, z: bankZ, r: 2.6, kind: "hut" });
+      colliders.push(boxCol(bankX, bankZ, 4.2, 5.4, hutRot, 2.6, "hut"));
       updaters.push((dt) => { wg.rotation.z -= dt * 0.85 * (side > 0 ? 1 : 0.92); });
     }
     // 闸首告示碑
@@ -1091,87 +1114,215 @@ function cnNum(n) {
   return d[n] || String(n);
 }
 
-// —— 四坡屋顶几何（矩形四坡，带正脊）——
-function hipRoof(w, d, h, overhang, mat) {
-  const hw = w / 2 + overhang, hd = d / 2 + overhang;
-  let ridgeHalf, rx = true; // 正脊沿较长轴
-  if (w >= d) { ridgeHalf = Math.max(0.02, hw - hd); }
-  else { ridgeHalf = Math.max(0.02, hd - hw); rx = false; }
-  const pos = [], uv = [], idx = [];
-  const push = (x, y, z, u, v) => { pos.push(x, y, z); uv.push(u, v); return pos.length / 3 - 1; };
-  const A = push(-hw, 0, hd, 0, 0), B = push(hw, 0, hd, 1, 0);
-  const C = push(hw, 0, -hd, 1, 1), D = push(-hw, 0, -hd, 0, 1);
-  let R1, R2;
-  if (rx) { R1 = push(-ridgeHalf, h, 0, 0.25, 0.5); R2 = push(ridgeHalf, h, 0, 0.75, 0.5); }
-  else { R1 = push(0, h, -ridgeHalf, 0.5, 0.25); R2 = push(0, h, ridgeHalf, 0.5, 0.75); }
-  // 前面 (+z): A,B,R2,R1（W 卷绕：从外侧看逆时针 A→R1→R2→B 等）
-  const q = (a, b, c, d) => { idx.push(a, b, c, a, c, d); };
-  if (rx) {
-    q(A, R1, R2, B);       // 前面 +z
-    q(C, R2, R1, D);       // 后面 -z
-    idx.push(B, R2, C);    // 右山面 +x
-    idx.push(D, R1, A);    // 左山面 -x
+// —— 四坡屋顶参数（矩形四坡；正脊沿长轴，h 为脊高，檐口 y=0）——
+// 反宇（近脊陡、近檐缓的凹曲面）+ 翼角起翘（lift）+ 檐角外翘（flare）
+function hipShape(w, d, h, overhang, opts = {}) {
+  const alongX = w >= d;
+  const A = (alongX ? w : d) / 2 + overhang, B = (alongX ? d : w) / 2 + overhang; // A 沿脊半长，B 半深
+  const ridgeHalf = Math.max(0.02, A - B);
+  const lift = opts.lift !== undefined ? opts.lift : Math.min(0.36, B * 0.44);
+  const flare = opts.flare !== undefined ? opts.flare : Math.min(0.22, B * 0.26);
+  return { alongX, A, B, ridgeHalf, lift, flare, Q: 1.42, h };
+}
+// 屋顶面上一点：face 0 前(+z) / 1 后(-z) / 2 右(+x) / 3 左(-x)；s∈[-1,1]，t∈[0,1]（0 脊 → 1 檐）
+function hipPoint(sh, face, s, t) {
+  const { A, B, ridgeHalf, lift, flare, Q, h } = sh;
+  const c = Math.pow(Math.abs(s) * t, 2.4);
+  const y = h * Math.pow(1 - t, Q) + lift * c;
+  let x, z;
+  if (face <= 1) {
+    const sz = face === 0 ? 1 : -1;
+    const x0 = s * A, xr = clamp(x0, -ridgeHalf, ridgeHalf);
+    x = xr + t * (x0 - xr) + s * flare * c;
+    z = sz * (t * B + flare * 0.78 * c);
   } else {
-    // 正脊沿 z：R1 在 -z，R2 在 +z
-    q(A, B, R2, R1);       // 前面 +z 的山面（三角带退化？这里 A,B 在 +z 底边，R2 在脊中点 +z 端）
-    q(C, D, R1, R2);       // 后面 -z
-    idx.push(B, C, R2);    // 右坡 +x
-    idx.push(D, A, R1);    // 左坡 -x
+    const sx = face === 2 ? 1 : -1;
+    z = s * (t * B + flare * 0.78 * c);
+    x = sx * (ridgeHalf + t * (A - ridgeHalf) + flare * c);
   }
-  // 修正：为保证法线朝外，逐面检查并用双面材质（roof 为 DoubleSide）已足够
+  return [x, y, z];
+}
+function hipRoof(w, d, h, overhang, mat, opts = {}) {
+  const sh = hipShape(w, d, h, overhang, opts);
+  const pos = [], uv = [], idx = [];
+  const P = (x, y, z, u, v) => { pos.push(x, y, z); uv.push(u, v); return pos.length / 3 - 1; };
+  const addFace = (face, NU, NT, uvFn, flip) => {
+    const base = pos.length / 3;
+    for (let j = 0; j <= NT; j++) for (let i = 0; i <= NU; i++) {
+      const s = -1 + (2 * i) / NU, t = j / NT;
+      const p = hipPoint(sh, face, s, t), q = uvFn(s, t);
+      P(p[0], p[1], p[2], q[0], q[1]);
+    }
+    const at = (i, j) => base + j * (NU + 1) + i;
+    for (let j = 0; j < NT; j++) for (let i = 0; i < NU; i++) {
+      const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), e = at(i, j + 1);
+      if (!flip) idx.push(a, e, c, a, c, b); else idx.push(a, b, c, a, c, e);
+    }
+  };
+  // 前后坡：u 沿 x；前坡 v 檐 0 → 脊 0.5，后坡 v 檐 1 → 脊 0.5
+  addFace(0, 10, 4, (s, t) => [(s + 1) / 2, 0.5 * (1 - t)], false);
+  addFace(1, 10, 4, (s, t) => [(s + 1) / 2, 0.5 + 0.5 * t], true);
+  // 左右山坡：u 脊 → 檐；v 沿 z
+  addFace(2, 6, 4, (s, t) => [0.75 + 0.25 * t, (s + 1) / 2], true);
+  addFace(3, 6, 4, (s, t) => [0.25 * (1 - t), (s + 1) / 2], false);
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx); g.computeVertexNormals();
+  if (!sh.alongX) g.rotateY(Math.PI / 2);
+  g.computeBoundingSphere();
   return g;
+}
+// 戗脊（垂脊）路径：自正脊端至檐角，与 hipRoof 同参数（含起翘、外翘），返回世界局部坐标折线
+function hipRidgePaths(w, d, h, overhang, opts = {}, n = 7) {
+  const sh = hipShape(w, d, h, overhang, opts);
+  const paths = [];
+  for (const face of [0, 1]) for (const s of [-1, 1]) {
+    const pts = [];
+    for (let k = 0; k <= n; k++) {
+      const p = hipPoint(sh, face, s, k / n);
+      pts.push(new THREE.Vector3(sh.alongX ? p[0] : p[2], p[1], sh.alongX ? p[2] : -p[0]));
+    }
+    paths.push(pts);
+  }
+  return { paths, sh };
+}
+
+// 合并同材质小件：parts = [geo, x, y, z, rx?, ry?, rz?]（geo 直接消耗，调用方无需复用），返回单个 BufferGeometry
+function mergeParts(parts) {
+  const geos = parts.map((p) => {
+    const geo = p[0];
+    if (p[4] || p[5] || p[6]) geo.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(p[4] || 0, p[5] || 0, p[6] || 0)));
+    geo.translate(p[1] || 0, p[2] || 0, p[3] || 0);
+    return geo;
+  });
+  const out = mergeGeometries(geos, false);
+  for (const geo of geos) geo.dispose();
+  return out;
+}
+// 墙顶挑檐木（斗拱式样托木）：沿一面墙等距排开，返回 [x, z, ry] 列表
+function eaveBrackets(arr, w, d, top, nx, nz) {
+  for (const sz of [-1, 1]) for (let i = 0; i < nx; i++) {
+    const x = nx === 1 ? 0 : -w / 2 + 0.3 + ((w - 0.6) * i) / (nx - 1);
+    arr.push([new THREE.BoxGeometry(0.15, 0.2, 0.26), x, top - 0.25, sz * (d / 2 + 0.12)]);
+    arr.push([new THREE.BoxGeometry(0.3, 0.09, 0.34), x, top - 0.125, sz * (d / 2 + 0.16)]);
+  }
+  for (const sx of [-1, 1]) for (let i = 0; i < nz; i++) {
+    const z = nz === 1 ? 0 : -d / 2 + 0.3 + ((d - 0.6) * i) / (nz - 1);
+    arr.push([new THREE.BoxGeometry(0.26, 0.2, 0.15), sx * (w / 2 + 0.12), top - 0.25, z]);
+    arr.push([new THREE.BoxGeometry(0.34, 0.09, 0.3), sx * (w / 2 + 0.16), top - 0.125, z]);
+  }
 }
 
 function buildHouse(M, w, d, wallH, wallMat = M.plaster, opts = {}) {
   const g = new THREE.Group();
   const ph = 0.42;
-  // 石基
+  const dark = [], wood = [], stone = [], gold = [], ridges = []; // 合并件桶（暗窗洞 / 木构 / 石作 / 铜金饰 / 屋顶戗脊）
+  const bx = (arr, bw, bh, bd, x, y, z, rx = 0, ry = 0, rz = 0) => arr.push([new THREE.BoxGeometry(bw, bh, bd), x, y, z, rx, ry, rz]);
+  // 石基（台基 + 阶条石压顶）
   meshAdd(g, rbox(w + 0.36, ph, d + 0.36, 0.08, 3), M.stoneDark, 0, ph / 2, 0);
+  meshAdd(g, rbox(w + 0.1, 0.1, d + 0.1, 0.03, 2), M.stone, 0, ph + 0.03, 0);
   // 墙身
   meshAdd(g, rbox(w, wallH, d, 0.06, 3), wallMat, 0, ph + wallH / 2, 0);
-  // 木构架：角柱 + 檐枋 + 腰枋
+  // 木构架：角柱 + 柱础 + 柱头箍 + 檐枋
   const top = ph + wallH;
   for (const sx of [-w / 2, w / 2]) for (const sz of [-d / 2, d / 2]) {
     meshAdd(g, rbox(0.26, wallH, 0.26, 0.04, 2), M.woodDark, sx, ph + wallH / 2, sz);
+    bx(stone, 0.38, 0.16, 0.38, sx, ph + 0.08, sz);
+    bx(wood, 0.32, 0.1, 0.32, sx, top - 0.36, sz);
   }
   meshAdd(g, rbox(w + 0.24, 0.24, 0.24, 0.05, 2), M.woodDark, 0, top - 0.12, d / 2 + 0.01);
   meshAdd(g, rbox(w + 0.24, 0.24, 0.24, 0.05, 2), M.woodDark, 0, top - 0.12, -d / 2 - 0.01);
   meshAdd(g, rbox(0.24, 0.22, d + 0.24, 0.05, 2), M.woodDark, w / 2 + 0.01, top - 0.12, 0);
   meshAdd(g, rbox(0.24, 0.22, d + 0.24, 0.05, 2), M.woodDark, -w / 2 - 0.01, top - 0.12, 0);
-  // 门（正面 +z）
+  // 檐下托木（斗拱式样）
+  eaveBrackets(wood, w, d, top, Math.max(3, Math.round(w / 1.05)), 3);
+  // —— 门（正面 +z）：石门套 + 木门框 + 门楣 + 门槛 + 双门环 + 石阶 ——
+  const fz = d / 2;
+  const doorX = 0.1;
   const doorW = Math.min(1.25, w * 0.3), doorH = Math.min(2.25, wallH * 0.72);
-  meshAdd(g, rbox(doorW + 0.28, doorH + 0.2, 0.14, 0.04, 2), M.stone, 0.1, ph + (doorH + 0.2) / 2, d / 2 + 0.06);
-  meshAdd(g, rbox(doorW, doorH, 0.1, 0.03, 2), M.woodDark, 0.1, ph + doorH / 2, d / 2 + 0.11);
-  meshAdd(g, new THREE.SphereGeometry(0.06, 8, 6), M.gold, 0.1 + doorW * 0.28, ph + doorH * 0.5, d / 2 + 0.18);
-  // 窗（正面两侧）
-  for (const sx of [-(w * 0.34), w * 0.34]) {
-    if (Math.abs(sx - 0.1) < doorW * 0.5 + 0.5) continue;
-    meshAdd(g, rbox(0.82, 0.82, 0.08, 0.03, 2), M.darkHole, sx, ph + wallH * 0.56, d / 2 + 0.04);
-    for (const k of [-0.22, 0, 0.22]) meshAdd(g, rbox(0.05, 0.84, 0.11, 0.02, 1), M.woodDark, sx + k, ph + wallH * 0.56, d / 2 + 0.07);
+  meshAdd(g, rbox(doorW + 0.28, doorH + 0.2, 0.14, 0.04, 2), M.stone, doorX, ph + (doorH + 0.2) / 2, fz + 0.06);
+  meshAdd(g, rbox(doorW, doorH, 0.1, 0.03, 2), M.woodDark, doorX, ph + doorH / 2, fz + 0.11);
+  for (const s of [-1, 1]) {
+    bx(wood, 0.1, doorH + 0.3, 0.22, doorX + s * (doorW / 2 + 0.15), ph + (doorH + 0.3) / 2, fz + 0.08);
+    bx(wood, 0.085, 0.085, 0.04, doorX + s * doorW * 0.22, ph + doorH * 0.52, fz + 0.185); // 铺首
+    wood.push([new THREE.TorusGeometry(0.058, 0.015, 5, 12), doorX + s * doorW * 0.22, ph + doorH * 0.52 - 0.05, fz + 0.2]);
   }
-  // 屋顶
+  bx(wood, doorW + 0.72, 0.13, 0.26, doorX, ph + doorH + 0.25, fz + 0.1);   // 门楣
+  bx(wood, doorW + 0.9, 0.07, 0.34, doorX, ph + doorH + 0.38, fz + 0.14);   // 门楣上小披檐
+  bx(wood, doorW, 0.12, 0.22, doorX, ph + 0.06, fz + 0.13);                  // 门槛
+  bx(wood, 0.035, doorH - 0.04, 0.03, doorX, ph + doorH / 2, fz + 0.17);     // 门扇中缝
+  bx(wood, doorW + 0.1, 0.09, 0.04, doorX, ph + doorH * 0.82, fz + 0.165);   // 门簪枋
+  bx(stone, doorW + 0.64, 0.16, 0.3, doorX, 0.16, fz + 0.33);                // 石阶（上）
+  bx(stone, doorW + 0.86, 0.08, 0.32, doorX, 0.04, fz + 0.62);               // 石阶（下）
+  // —— 格棂窗：orient 0 前(+z) / 1 后(-z) / 2 右(+x) / 3 左(-x) ——
+  const latWindow = (orient, c0, cy, size = 0.86) => {
+    const half = size / 2;
+    if (orient <= 1) {
+      const sgn = orient === 0 ? 1 : -1, z0 = sgn * fz;
+      bx(dark, size, size, 0.06, c0, cy, z0 + sgn * 0.02);
+      bx(wood, size + 0.18, 0.08, 0.14, c0, cy + half + 0.05, z0 + sgn * 0.05);
+      bx(wood, size + 0.18, 0.08, 0.14, c0, cy - half - 0.05, z0 + sgn * 0.05);
+      for (const s2 of [-1, 1]) bx(wood, 0.08, size + 0.18, 0.14, c0 + s2 * (half + 0.05), cy, z0 + sgn * 0.05);
+      for (const k of [-0.31, -0.105, 0.105, 0.31]) bx(wood, 0.04, size - 0.02, 0.1, c0 + k * size, cy, z0 + sgn * 0.075);
+      for (const k of [-0.19, 0.19]) bx(wood, size - 0.02, 0.04, 0.1, c0, cy + k * size, z0 + sgn * 0.075);
+      bx(stone, size + 0.36, 0.09, 0.24, c0, cy - half - 0.14, z0 + sgn * 0.1);
+      bx(wood, size + 0.44, 0.07, 0.28, c0, cy + half + 0.17, z0 + sgn * 0.13, 0.24 * sgn);
+    } else {
+      const s3 = orient === 2 ? 1 : -1, x0 = s3 * (w / 2);
+      bx(dark, 0.06, size, size, x0 + s3 * 0.02, cy, c0);
+      bx(wood, 0.14, 0.08, size + 0.18, x0 + s3 * 0.05, cy + half + 0.05, c0);
+      bx(wood, 0.14, 0.08, size + 0.18, x0 + s3 * 0.05, cy - half - 0.05, c0);
+      for (const s2 of [-1, 1]) bx(wood, 0.14, size + 0.18, 0.08, x0 + s3 * 0.05, cy, c0 + s2 * (half + 0.05));
+      for (const k of [-0.31, -0.105, 0.105, 0.31]) bx(wood, 0.1, size - 0.02, 0.04, x0 + s3 * 0.075, cy, c0 + k * size);
+      for (const k of [-0.19, 0.19]) bx(wood, 0.1, 0.04, size - 0.02, x0 + s3 * 0.075, cy + k * size, c0);
+      bx(stone, 0.24, 0.09, size + 0.36, x0 + s3 * 0.1, cy - half - 0.14, c0);
+      bx(wood, 0.28, 0.07, size + 0.44, x0 + s3 * 0.13, cy + half + 0.17, c0, 0, 0, -0.24 * s3);
+    }
+  };
+  const wy = ph + wallH * 0.58;
+  for (const sx of [-(w * 0.34), w * 0.34]) {
+    if (Math.abs(sx - doorX) < doorW * 0.5 + 0.55) continue;
+    latWindow(0, sx, wy, 0.86);
+  }
+  latWindow(1, 0, wy, Math.min(0.8, w * 0.18));           // 后墙小窗
+  for (const s of [-1, 1]) { if (opts.withWing && s > 0) continue; latWindow(s > 0 ? 2 : 3, 0, wy, Math.min(0.76, d * 0.24)); } // 山墙窗
+  // —— 屋顶（反宇凹曲 + 翼角起翘 + 檐角外翘）——
   const roofH = opts.roofH || (Math.min(w, d) * 0.34 + 0.7);
-  const roof = new THREE.Mesh(hipRoof(w, d, roofH, opts.overhang || 0.62), M.roof);
+  const overhang = opts.overhang || 0.62;
+  const roofOpts = {};
+  const roof = new THREE.Mesh(hipRoof(w, d, roofH, overhang, M.roof, roofOpts), M.roof);
   roof.position.y = top; roof.castShadow = true; roof.receiveShadow = true; g.add(roof);
-  // 正脊
+  // 戗脊（自正脊端顺曲坡下至翘角）+ 檐角宝珠
+  const { paths } = hipRidgePaths(w, d, roofH, overhang, roofOpts, 7);
+  for (const pts of paths) {
+    ridges.push([new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, 0.06, 5, false), 0, top + 0.015, 0]);
+    const pe = pts[pts.length - 1];
+    gold.push([new THREE.SphereGeometry(0.078, 6, 4), pe.x * 1.035, top + pe.y + 0.085, pe.z * 1.035]);
+  }
+  // 正脊：脊座 + 脊身 + 翘角金饰
   const along = w >= d;
   const ridgeLen = Math.abs(w - d) + 0.4;
-  const ridge = meshAdd(g, rbox(along ? ridgeLen : 0.24, 0.24, along ? 0.24 : ridgeLen, 0.06, 2), M.woodDark, 0, top + roofH + 0.05, 0);
-  // 起翘脊端
+  meshAdd(g, rbox(along ? ridgeLen : 0.34, 0.1, along ? 0.34 : ridgeLen, 0.03, 1), M.roof, 0, top + roofH - 0.02, 0);
+  meshAdd(g, rbox(along ? ridgeLen : 0.24, 0.24, along ? 0.24 : ridgeLen, 0.06, 2), M.woodDark, 0, top + roofH + 0.05, 0);
   for (const s of [-1, 1]) {
-    const knob = meshAdd(g, rbox(0.34, 0.4, 0.34, 0.07, 2), M.gold, along ? s * ridgeLen * 0.5 : 0, top + roofH + 0.18, along ? 0 : s * ridgeLen * 0.5);
+    meshAdd(g, rbox(0.34, 0.4, 0.34, 0.07, 2), M.gold, along ? s * ridgeLen * 0.5 : 0, top + roofH + 0.18, along ? 0 : s * ridgeLen * 0.5);
+    bx(gold, 0.1, 0.32, 0.13, along ? s * ridgeLen * 0.5 : 0.09, top + roofH + 0.42, along ? 0.09 : s * ridgeLen * 0.5, 0, 0, 0); // 脊端翘饰
   }
   // 侧翼小披檐
   if (opts.withWing) {
-    const ww = Math.min(1.6, d * 0.34);
     const side = meshAdd(g, rbox(1.1, 0.14, d * 0.62, 0.04, 2), M.woodDark, w / 2 + 0.55, top - 0.55, 0);
     side.rotation.z = -0.28;
     for (const sz of [-d * 0.27, d * 0.27]) meshAdd(g, rbox(0.14, 1.2, 0.14, 0.03, 2), M.woodDark, w / 2 + 0.95, top - 1.05, sz);
   }
+  // 合并小件：每桶只占 1 个 draw call
+  const addMerged = (arr, mat) => {
+    if (!arr.length) return;
+    const m = new THREE.Mesh(mergeParts(arr), mat);
+    m.castShadow = true; m.receiveShadow = true; g.add(m);
+  };
+  addMerged(dark, M.darkHole); addMerged(wood, M.woodDark); addMerged(stone, M.stone);
+  addMerged(gold, M.gold); addMerged(ridges, M.roof);
   return g;
 }
 
@@ -1352,9 +1503,11 @@ function buildCity(M, scene, colliders, updaters) {
   const spawn = WORLD_META.spawn, insPos = WORLD_META.shardPositions.ins;
   const placed = [];
   for (let ringI = 0; ringI < 2; ringI++) {
-    const rr = ringI === 0 ? 14.0 : 18.1;
+    // 内圈 13.1 m、外圈 18.0 m，径向净距 4.9 m；外圈角位整体错开 15°（25+30k），
+    // 以保证两圈台基净距 ≥0.9 m、屋檐互不叠压，外圈屋檐与城墙内皮亦留有余量
+    const rr = ringI === 0 ? 13.1 : 18.0;
     for (let k = 0; k < 12; k++) {
-      const deg = 10 + k * 30 - (k % 2 ? 0 : 0); // 10,40,70,... 每 30° 一宅，与 30+60k 城门错开 20°
+      const deg = (ringI === 0 ? 10 : 25) + k * 30; // 内圈 10+30k，外圈 25+30k，与 30+60k 城门错开
       const a = deg * Math.PI / 180;
       const hx = cx + Math.cos(a) * rr, hz = cz + Math.sin(a) * rr;
       if (Math.hypot(hx - spawn[0], hz - spawn[1]) < 5.6) continue;
@@ -1369,22 +1522,25 @@ function buildCity(M, scene, colliders, updaters) {
       }
       if (gateBlock) continue;
       const seed = ringI * 31 + k * 7 + 3;
-      const w = 4.6 + hash2i(seed, 1) * 1.5, d = 3.8 + hash2i(seed, 2) * 1.0;
+      const w = 4.2 + hash2i(seed, 1) * 1.0, d = 3.0 + hash2i(seed, 2) * 0.5;
       const wallH = 2.5 + hash2i(seed, 3) * 0.55;
       const wallMat = hash2i(seed, 4) > 0.45 ? M.plaster : M.brick;
       const h = buildHouse(M, w, d, wallH, wallMat, { withWing: hash2i(seed, 5) > 0.7 });
       h.position.set(hx, baseY, hz);
-      h.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a)); // 门面朝城心
+      const rotY = Math.atan2(-Math.cos(a), -Math.sin(a)); // 门面朝城心
+      h.rotation.y = rotY;
       g.add(h);
       placed.push([hx, hz]);
-      colliders.push({ x: hx, z: hz, r: Math.max(w, d) * 0.56, kind: "house" });
+      colliders.push(boxCol(hx, hz, w, d, rotY, Math.max(w, d) * 0.56, "house"));
     }
   }
 
   // —— 关外郭厢：南门外与东门外散布农舍 —— 
+  // 角度 / 半径 / 偏移：南门外三宅分列 56°、80°、102° 并略外移，避开门楼与彼此屋檐；东门 330° 一宅移至 338° 并外移；
+  // 原 210° 一宅挡在十号桥桥头出口，移至 228°（含偏置后约 229.6°、半径 29 m），腾出桥头与进门走廊
   const outer = [
-    [90, 26.5, 0.2], [100, 29.5, -0.5], [78, 30.0, 0.9], [30, 27.5, -0.2], [0, 29.0, 0.5],
-    [150, 28.0, 0.3], [210, 29.0, -0.4], [330, 27.5, 0.6], [270, 30.5, 0.2]
+    [56, 29.5, 0.3], [80, 28.5, 0.4], [102, 28.5, -0.4], [30, 27.5, -0.2], [0, 29.0, 0.5],
+    [150, 28.0, 0.3], [228, 29.0, 0.2], [338, 29.5, 0.3], [270, 30.5, 0.2]
   ];
   for (let i = 0; i < outer.length; i++) {
     const [deg, rr, off] = outer[i];
@@ -1397,9 +1553,10 @@ function buildCity(M, scene, colliders, updaters) {
     const w = 4.4 + hash2i(seed, 1) * 1.2, d = 3.7 + hash2i(seed, 2) * 0.9;
     const h = buildHouse(M, w, d, 2.4 + hash2i(seed, 3) * 0.4, hash2i(seed, 4) > 0.5 ? M.plaster : M.brick, {});
     h.position.set(hx, heightAt(hx, hz) - 0.05, hz);
-    h.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a)) + Math.PI;
+    const rotY = Math.atan2(-Math.cos(a), -Math.sin(a)) + Math.PI;
+    h.rotation.y = rotY;
     g.add(h);
-    colliders.push({ x: hx, z: hz, r: Math.max(w, d) * 0.58, kind: "house" });
+    colliders.push(boxCol(hx, hz, w, d, rotY, Math.max(w, d) * 0.58, "house"));
   }
   return g;
 }
@@ -1422,7 +1579,7 @@ function buildVillage(M, scene, colliders) {
   {
     const hx = V.x - 1.0, hz = V.z - 6.2, gy = heightAt(hx, hz);
     const hall = buildHouse(M, 8.8, 5.6, 3.25, M.plaster, { roofH: 2.25, overhang: 0.95, withWing: false });
-    hall.position.set(hx, gy - 0.05, hz); hall.rotation.y = 0;
+    hall.position.set(hx, gy - 0.05, hz); hall.rotation.y = 0; // 塔氏宗祠（8.8 × 5.6，檐出 0.95）
     // 廊柱四根
     for (const sx of [-3.7, -1.25, 1.25, 3.7]) meshAdd(hall, new THREE.CylinderGeometry(0.16, 0.18, 2.9, 10), M.brickRed, sx, 1.85, 3.35);
     meshAdd(hall, rbox(8.6, 0.24, 1.3, 0.06, 2), M.woodDark, 0, 3.42, 3.3);
@@ -1433,12 +1590,13 @@ function buildVillage(M, scene, colliders) {
     meshAdd(hall, new THREE.CylinderGeometry(0.42, 0.32, 0.52, 14), M.iron, 0, 0.72, 4.25);
     meshAdd(hall, new THREE.CylinderGeometry(0.1, 0.16, 0.46, 8), M.iron, 0, 0.23, 4.25);
     g.add(hall);
-    colliders.push({ x: hx, z: hz, r: 5.1, kind: "house" });
+    colliders.push(boxCol(hx, hz, 8.8, 5.6, 0, 5.1, "house"));
   }
   // 民居
+  // 宗祠（V.x-1, V.z-6.2，8.8×5.6）两侧与祠前留出净距：东侧一宅外移至 (8.8,-4.8)，南侧一宅退至 (1.6,-14.0)，避免与宗祠台基、屋檐相压
   const spots = [
-    [-9.0, 4.6, 5.6, 4.3, 2.7, 0.5], [6.8, -7.2, 5.2, 4.0, 2.6, -0.45], [8.4, 4.2, 5.6, 4.3, 2.75, 0.7],
-    [-8.8, -5.2, 4.9, 4.0, 2.55, -0.3], [1.6, -11.4, 5.0, 4.0, 2.6, 0.15], [-15.0, -1.6, 5.2, 4.2, 2.6, 1.1]
+    [-9.0, 4.6, 5.6, 4.3, 2.7, 0.5], [8.8, -4.8, 5.2, 4.0, 2.6, -0.45], [8.4, 4.2, 5.6, 4.3, 2.75, 0.7],
+    [-8.8, -5.2, 4.9, 4.0, 2.55, -0.3], [1.6, -14.0, 5.0, 4.0, 2.6, 0.15], [-15.0, -1.6, 5.2, 4.2, 2.6, 1.1]
   ];
   for (let i = 0; i < spots.length; i++) {
     const [dx, dz, w, d, wallH, ry] = spots[i];
@@ -1449,7 +1607,7 @@ function buildVillage(M, scene, colliders) {
     const gy = heightAt(hx, hz);
     const h = buildHouse(M, w, d, wallH, i % 3 === 0 ? M.brick : M.plaster, { withWing: i % 2 === 0 });
     h.position.set(hx, gy - 0.05, hz); h.rotation.y = ry; g.add(h);
-    colliders.push({ x: hx, z: hz, r: Math.max(w, d) * 0.57, kind: "house" });
+    colliders.push(boxCol(hx, hz, w, d, ry, Math.max(w, d) * 0.57, "house"));
   }
   // 祠前小场（石板圆坪）与水井
   {
@@ -1517,7 +1675,7 @@ function buildSalen(M, scene, colliders, updaters) {
     const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.0), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.55, emissive: 0xffc56b, emissiveMap: tex, emissiveIntensity: 0.22, polygonOffset: true, polygonOffsetFactor: -2 }));
     pl.position.set(0, 3.95, 2.62); h.add(pl);
     g.add(h);
-    colliders.push({ x: hx, z: hz, r: 4.2, kind: "house" });
+    colliders.push(boxCol(hx, hz, 7.0, 4.9, 2.15, 4.2, "house"));
     // 货箱、木桶、盐袋
     const crates = [[S.x + 0.2, S.z + 4.1, 1.1, 0.6], [S.x - 1.0, S.z + 4.7, 0.9, 1.4], [S.x + 1.2, S.z + 5.0, 0.85, 0.2]];
     for (const [cx0, cz0, s, ry] of crates) {
@@ -1927,44 +2085,86 @@ function buildTrees(M, scene, colliders, fieldSpots) {
     trees.push({ x, z, y: h, sc: 0.85 + hash2i(tries, 29) * 0.55, tint: tintList[Math.floor(hash2i(tries, 37) * tintList.length)] });
   }
   const N = trees.length;
-  const trunkGeo = new THREE.CylinderGeometry(0.15, 0.32, 2.8, 8, 1);
-  trunkGeo.translate(0, 1.4, 0);
+  // 树干：根部外扩的旋成体（12 段 × 6 环）
+  const trunkPts = [
+    new THREE.Vector2(0.46, 0.0), new THREE.Vector2(0.37, 0.12), new THREE.Vector2(0.26, 0.4),
+    new THREE.Vector2(0.205, 0.95), new THREE.Vector2(0.17, 1.7), new THREE.Vector2(0.12, 2.45), new THREE.Vector2(0.05, 2.92)
+  ];
+  const trunkGeo = new THREE.LatheGeometry(trunkPts, 12);
+  // 主枝：自干顶斜出的圆柱，实例化 N×3
+  const branchGeo = new THREE.CylinderGeometry(0.035, 0.085, 1.25, 5, 1);
+  branchGeo.translate(0, 0.625, 0);
   const canopyGeo = new THREE.IcosahedronGeometry(1, 1);
+  // 柳条：细长下垂锥（仅柳树），实例化
+  const strandGeo = new THREE.ConeGeometry(0.17, 1.9, 5, 1, true);
+  strandGeo.translate(0, -0.95, 0);
+  const willows = trees.reduce((n, t) => n + (t.willow ? 1 : 0), 0);
   const trunks = new THREE.InstancedMesh(trunkGeo, M.woodDark, N);
-  const canopies = new THREE.InstancedMesh(canopyGeo, M.leaf, N * 3);
-  trunks.castShadow = true; trunks.receiveShadow = true; canopies.castShadow = true; canopies.receiveShadow = true;
+  const branches = new THREE.InstancedMesh(branchGeo, M.woodDark, N * 3);
+  const canopies = new THREE.InstancedMesh(canopyGeo, M.leaf, N * 5);
+  const strands = new THREE.InstancedMesh(strandGeo, M.leaf, Math.max(1, willows * 5));
+  for (const m of [trunks, branches, canopies, strands]) { m.castShadow = true; m.receiveShadow = true; }
   const dummy = new THREE.Object3D(); const col = new THREE.Color();
-  let ci = 0;
+  let ci = 0, bi = 0, si = 0;
+  const blobsNor = [
+    [0, 3.3, 0, 1.62, 1.42, 1.62], [0.88, 2.82, 0.3, 1.22, 1.06, 1.22], [-0.74, 2.96, -0.4, 1.18, 1.06, 1.16],
+    [0.18, 2.72, -0.86, 1.08, 0.95, 1.1], [-0.3, 3.78, 0.42, 1.05, 0.95, 1.05]
+  ];
+  const blobsWil = [
+    [0, 3.42, 0, 1.5, 1.52, 1.5], [0.84, 2.86, 0.26, 1.18, 1.36, 1.18], [-0.8, 2.98, -0.32, 1.16, 1.3, 1.12],
+    [0.22, 2.68, -0.86, 1.06, 1.22, 1.06], [-0.26, 3.92, 0.36, 1.02, 1.08, 1.0]
+  ];
   for (let i = 0; i < N; i++) {
     const t = trees[i];
+    const hs = t.sc * (t.willow ? 1.14 : 1);
     dummy.position.set(t.x, t.y - 0.06, t.z);
-    dummy.rotation.set(0, hash2i(i, 61) * 6.28, (hash2i(i, 63) - 0.5) * 0.1);
-    dummy.scale.set(t.sc * (t.willow ? 0.9 : 1), t.sc * (t.willow ? 1.1 : 1), t.sc * (t.willow ? 0.9 : 1));
+    dummy.rotation.set(0, hash2i(i, 61) * 6.28, 0);
+    dummy.scale.set(t.sc * (t.willow ? 0.96 : 1), hs, t.sc * (t.willow ? 0.96 : 1));
     dummy.updateMatrix(); trunks.setMatrixAt(i, dummy.matrix);
-    const base = new THREE.Color(t.tint);
-    const blobs = t.willow ? [
-      [0, 3.35, 0, 1.45, 1.5, 1.45], [0.82, 2.85, 0.25, 1.15, 1.3, 1.15], [-0.78, 2.95, -0.3, 1.12, 1.25, 1.1]
-    ] : [
-      [0, 3.25, 0, 1.62, 1.42, 1.62], [0.85, 2.8, 0.32, 1.22, 1.06, 1.22], [-0.72, 2.95, -0.38, 1.15, 1.05, 1.15]
-    ];
+    // 三支主枝：绕干顶斜出，承接各树冠团
     for (let b = 0; b < 3; b++) {
+      const ang = hash2i(i, b + 41) * 6.28 + b * 2.094;
+      const tilt = 0.55 + hash2i(i, b + 47) * 0.42;
+      dummy.position.set(t.x, t.y + (1.86 + b * 0.2) * hs, t.z);
+      dummy.rotation.set(0, ang, tilt);
+      dummy.scale.set(t.sc * (t.willow ? 0.85 : 1), (0.95 + hash2i(i, b + 53) * 0.5) * t.sc, t.sc * (t.willow ? 0.85 : 1));
+      dummy.updateMatrix(); branches.setMatrixAt(bi++, dummy.matrix);
+    }
+    const base = new THREE.Color(t.tint);
+    const blobs = t.willow ? blobsWil : blobsNor;
+    for (let b = 0; b < 5; b++) {
       const bl = blobs[b];
-      dummy.position.set(t.x + bl[0] * t.sc, t.y + bl[1] * t.sc, t.z + bl[2] * t.sc);
+      const jx = (hash2i(i, b + 111) - 0.5) * 0.3, jy = (hash2i(i, b + 127) - 0.5) * 0.24, jz = (hash2i(i, b + 131) - 0.5) * 0.3;
+      dummy.position.set(t.x + (bl[0] + jx) * t.sc, t.y + (bl[1] + jy) * hs / (t.willow ? 1.14 : 1) * (t.willow ? 1.14 : 1), t.z + (bl[2] + jz) * t.sc);
       dummy.rotation.set(hash2i(i, b + 71) * 3, hash2i(i, b + 83) * 6.28, 0);
-      // 轻微压扁以增层次
       dummy.scale.set(bl[3] * t.sc, bl[4] * t.sc, bl[5] * t.sc);
       dummy.updateMatrix(); canopies.setMatrixAt(ci, dummy.matrix);
-      col.copy(base).offsetHSL((hash2i(i, b + 91) - 0.5) * 0.035, (hash2i(i, b + 97) - 0.5) * 0.08, (hash2i(i, b + 101) - 0.5) * 0.08);
+      col.copy(base).offsetHSL((hash2i(i, b + 91) - 0.5) * 0.04, (hash2i(i, b + 97) - 0.5) * 0.09, ((b === 4 ? 0.05 : 0) + hash2i(i, b + 101) - 0.5) * 0.09);
       canopies.setColorAt(ci, col);
       ci++;
     }
+    // 柳条：冠缘下垂
+    if (t.willow) {
+      for (let b = 0; b < 5; b++) {
+        const ang = b * 1.2566 + hash2i(i, b + 151) * 0.9, rr = (0.78 + hash2i(i, b + 157) * 0.42) * t.sc;
+        dummy.position.set(t.x + Math.cos(ang) * rr, t.y + (3.05 + hash2i(i, b + 163) * 0.3) * hs, t.z + Math.sin(ang) * rr);
+        dummy.rotation.set(Math.sin(ang) * 0.12, hash2i(i, b + 167) * 6.28, -Math.cos(ang) * 0.12);
+        dummy.scale.set(t.sc, t.sc * (0.85 + hash2i(i, b + 173) * 0.45), t.sc);
+        dummy.updateMatrix(); strands.setMatrixAt(si, dummy.matrix);
+        col.copy(base).offsetHSL(0.012, 0.03, -0.05 + (hash2i(i, b + 179) - 0.5) * 0.08);
+        strands.setColorAt(si, col);
+        si++;
+      }
+    }
     colliders.push({ x: t.x, z: t.z, r: 0.55 + 0.2 * t.sc, kind: "tree" });
   }
-  canopies.count = ci;
-  trunks.instanceMatrix.needsUpdate = true; canopies.instanceMatrix.needsUpdate = true;
-  if (canopies.instanceColor) canopies.instanceColor.needsUpdate = true;
-  trunks.computeBoundingSphere(); canopies.computeBoundingSphere();
-  g.add(trunks, canopies);
+  canopies.count = ci; branches.count = bi; strands.count = Math.max(1, si);
+  for (const m of [trunks, branches, canopies, strands]) {
+    m.instanceMatrix.needsUpdate = true;
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    m.computeBoundingSphere();
+  }
+  g.add(trunks, branches, canopies, strands);
   return trees.length;
 }
 

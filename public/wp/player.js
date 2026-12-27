@@ -270,12 +270,38 @@ export function createPlayer(scene, world, opts = {}) {
     dom.addEventListener("contextmenu", (e) => e.preventDefault());
   }
 
-  // —— 碰撞推挤（圆形碰撞体，多轮迭代）——
+  // —— 碰撞推挤（圆形 + 带朝向矩形碰撞体，多轮迭代）——
   const PR = 0.42;
+  // 矩形碰撞体（民居、宗祠、磨坊）：把点推出带朝向盒（半宽 bw / 半深 bd，朝向 rot）至 R 距离
+  function pushOutBox(px, pz, c, R) {
+    const cs = Math.cos(c.rot), sn = Math.sin(c.rot);
+    const dx = px - c.x, dz = pz - c.z;
+    const lx = dx * cs - dz * sn, lz = dx * sn + dz * cs; // 世界 → 局部
+    const qx = Math.max(-c.bw, Math.min(c.bw, lx)), qz = Math.max(-c.bd, Math.min(c.bd, lz));
+    const ex = lx - qx, ez = lz - qz;
+    const d2 = ex * ex + ez * ez;
+    if (d2 >= R * R) return null;
+    let ox, oz;
+    if (d2 > 1e-10) {
+      const d = Math.sqrt(d2), push = R - d;
+      ox = (ex / d) * push; oz = (ez / d) * push;
+    } else {
+      // 点在盒内：向最近一面推出并补足半径
+      const fx = c.bw - Math.abs(lx), fz = c.bd - Math.abs(lz);
+      if (fx < fz) { ox = (lx >= 0 ? 1 : -1) * (fx + R); oz = 0; }
+      else { ox = 0; oz = (lz >= 0 ? 1 : -1) * (fz + R); }
+    }
+    return [ox * cs + oz * sn, -ox * sn + oz * cs]; // 局部 → 世界
+  }
   function resolveColliders(x, z) {
     let px = x, pz = z;
-    for (let iter = 0; iter < 2; iter++) {
+    for (let iter = 0; iter < 3; iter++) {
       for (const c of world.colliders) {
+        if (c.bw !== undefined) {
+          const out = pushOutBox(px, pz, c, PR);
+          if (out) { px += out[0]; pz += out[1]; }
+          continue;
+        }
         const dx = px - c.x, dz = pz - c.z;
         const rr = c.r + PR;
         const d2 = dx * dx + dz * dz;
@@ -303,9 +329,45 @@ export function createPlayer(scene, world, opts = {}) {
     let dist = orbit.dist;
     const hLen = Math.hypot(dir.x, dir.z) || 1;
     const ux = dir.x / hLen, uz = dir.z / hLen;
+    // 带朝向盒的 slab 相交：返回 [进入, 离开] 的水平距离；无交返回 null
+    const boxSlab = (c, hw, hd, ox, oz) => {
+      const cs = Math.cos(c.rot), sn = Math.sin(c.rot);
+      const lox = ox * cs - oz * sn, loz = ox * sn + oz * cs;
+      const ldx = ux * cs - uz * sn, ldz = ux * sn + uz * cs;
+      let t0 = -1e9, t1 = 1e9;
+      if (Math.abs(ldx) < 1e-6) { if (Math.abs(lox) > hw) return null; }
+      else {
+        let ta = (-hw - lox) / ldx, tb = (hw - lox) / ldx;
+        if (ta > tb) { const tmp = ta; ta = tb; tb = tmp; }
+        if (ta > t0) t0 = ta; if (tb < t1) t1 = tb;
+      }
+      if (Math.abs(ldz) < 1e-6) { if (Math.abs(loz) > hd) return null; }
+      else {
+        let ta = (-hd - loz) / ldz, tb = (hd - loz) / ldz;
+        if (ta > tb) { const tmp = ta; ta = tb; tb = tmp; }
+        if (ta > t0) t0 = ta; if (tb < t1) t1 = tb;
+      }
+      if (t0 > t1 || t1 <= 0) return null;
+      return [t0, t1];
+    };
     for (const c of world.colliders) {
-      if (c.r < 0.6) continue;
+      if (c.noCam) continue; // 低矮物（桥栏、绞盘）不遮挡镜头
       const ox = tgt.x - c.x, oz = tgt.z - c.z;
+      if (c.bw !== undefined) {
+        // 矩形屋身：向檐口外扩 0.75 m；若目标已贴近屋身（在外扩带内），只在镜头指向墙体时拉近
+        const e = boxSlab(c, c.bw + 0.75, c.bd + 0.75, ox, oz);
+        if (!e) continue;
+        let t = e[0];
+        if (t <= 0) {
+          const e2 = boxSlab(c, c.bw + 0.06, c.bd + 0.06, ox, oz);
+          if (!e2 || e2[0] <= 0) continue;
+          t = e2[0];
+        }
+        const d3 = Math.max(1.2, t / hLen - 0.12);
+        if (d3 < dist) dist = d3;
+        continue;
+      }
+      if (c.r < 0.6) continue;
       const d0 = Math.hypot(ox, oz);
       if (d0 < c.r) continue; // 目标已在圆内（贴墙或传送），忽略此圆
       const proj = -(ox * ux + oz * uz); // 目标指向圆心在镜头方向上的投影
