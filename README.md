@@ -8,6 +8,35 @@
 
 > 3D 勘界游戏《肇垠纪事 · 第十四号界石》所需的几何坐标、多边形辖区、界石法定补位与存疑历史原位已整理在 `world/geo/`，详见下文「空间数据与 3D 勘界接口」。
 
+## 下载
+
+**一键打包下载（ZIP）：**
+
+- **完整工程最新版**：[main 分支源码 ZIP](https://github.com/cuirenzhe666-sys/zhaoyin/archive/refs/heads/main.zip) —— 含宪法、全部语料、空间数据、工具脚本、测试与 CI 配置
+- **v1.1 正式版发布页**：[Releases / tag v1.1](https://github.com/cuirenzhe666-sys/zhaoyin/releases/tag/v1.1) —— 各正式版本存档与分类附件
+- **v1.1 完整工程包**：[固定版本源码 ZIP](https://github.com/cuirenzhe666-sys/zhaoyin/archive/refs/tags/v1.1.zip)
+- **v1.1 纯世界语料包**：[zhaoyin-1.1-world-corpus.zip](https://github.com/cuirenzhe666-sys/zhaoyin/releases/download/v1.1/zhaoyin-1.1-world-corpus.zip) —— 世界宪法 1.1＋33 篇 canon＋2 篇 COM＋索引与审校文档，适合小说写作与设定阅读
+- **v1.1 空间数据包**：[zhaoyin-1.1-geo-rek1.zip](https://github.com/cuirenzhe666-sys/zhaoyin/releases/download/v1.1/zhaoyin-1.1-geo-rek1.zip) —— REK-1 四大测绘文件＋index.json＋地图说明，适合直接导入 3D 勘界游戏
+
+**单文件直接下载（点击链接进入原始文件后右键另存为，或使用直链）：**
+
+| 文件 | 直接下载直链 |
+| --- | --- |
+| 世界宪法 1.1 全文（Markdown） | [世界宪法-1.1.md](https://github.com/cuirenzhe666-sys/zhaoyin/raw/main/world/constitution/世界宪法-1.1.md) |
+| 机器可读总索引（schema 2.0） | [index.json](https://github.com/cuirenzhe666-sys/zhaoyin/raw/main/world/index.json) |
+| 五大区多边形与首府坐标 | [lekan_regions.json](https://github.com/cuirenzhe666-sys/zhaoyin/raw/main/world/geo/lekan_regions.json) |
+| 森哈详测与第十四号界石争议坐标 | [senha_survey.json](https://github.com/cuirenzhe666-sys/zhaoyin/raw/main/world/geo/senha_survey.json) |
+| 行星、三陆七岛与沙桥参考坐标 | [space_reference.json](https://github.com/cuirenzhe666-sys/zhaoyin/raw/main/world/geo/space_reference.json) |
+| GIS 预览地图（GeoJSON） | [lekan_map.geojson](https://github.com/cuirenzhe666-sys/zhaoyin/raw/main/world/geo/lekan_map.geojson) |
+| 1.1 修订与勘误总录 | [1.1修订与勘误总录.md](https://github.com/cuirenzhe666-sys/zhaoyin/raw/main/world/audit/1.1修订与勘误总录.md) |
+| 终审报告（实测生成） | [终审报告.md](https://github.com/cuirenzhe666-sys/zhaoyin/raw/main/world/audit/终审报告.md) |
+
+命令行克隆完整仓库：
+
+```bash
+git clone https://github.com/cuirenzhe666-sys/zhaoyin.git
+```
+
 ## 目录结构
 
 | 路径 | 内容 |
@@ -67,7 +96,7 @@ python tools/sync_index.py --check
 # 3. 全库终审：体例、禁语、单张力、引用闭合、CON-I-07 回引、音系、空间几何、历法算术、索引与报告同步
 python tools/audit.py
 
-# 4. 变异测试（在 tempfile 临时副本上注入十余类错误，验证终审与测试必拦截）
+# 4. 变异测试（在 tempfile 临时副本上注入 28 类错误与边界场景，验证终审与测试必拦截）
 python -m unittest discover -s tests
 ```
 
