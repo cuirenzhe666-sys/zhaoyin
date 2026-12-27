@@ -17,6 +17,7 @@ const SHARD_TAKE_R = 2.35;
 
 const ui = {
   title: $("title-screen"), start: $("btn-start"), geoStats: $("geo-stats"),
+  trailer: $("trailer-panel"), trailerBtn: $("btn-trailer"), trailerVideo: $("trailer-video"), trailerClose: $("trailer-close"),
   hud: $("hud"), stones: $("chip-stones"), shards: $("chip-shards"), survey: $("chip-survey"),
   objs: $("obj-list"), caseYear: $("case-year"), minimap: $("minimap"),
   prompt: $("interact-prompt"), promptText: $("interact-text"),
@@ -337,9 +338,22 @@ function restartCase() {
   toast("<b>案牍重启</b>：再勘一遍。五座存石、R14 基槽与八页残篇皆已复位。", 3200);
 }
 
+// —— 宣传片（标题页简介）——
+function openTrailer() {
+  if (!ui.trailer || !ui.trailerVideo) return;
+  ui.trailer.hidden = false;
+  try { ui.trailerVideo.currentTime = 0; const p = ui.trailerVideo.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+}
+function closeTrailer() {
+  if (!ui.trailer) return;
+  ui.trailer.hidden = true;
+  try { ui.trailerVideo.pause(); } catch (e) {}
+}
+
 // —— 出发 ——
 function startGame() {
   if (state !== "title" || !ready) return;
+  closeTrailer();
   if (audio) { audio.resume(); audio.open(); }
   ui.title.hidden = true; ui.hud.hidden = false; ui.codexFloat.hidden = false;
   state = "playing"; player.setEnabled(true);
@@ -532,6 +546,7 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   if (e.code === "Escape") {
+    if (ui.trailer && !ui.trailer.hidden) { closeTrailer(); return; }
     if (state === "inspect") closeInspect();
     else if (state === "codex") closeCodex();
     else if (state === "verdict") closeVerdict();
@@ -548,6 +563,9 @@ window.addEventListener("keydown", (e) => {
 
 // —— 按钮事件 ——
 ui.start.addEventListener("click", startGame);
+if (ui.trailerBtn) ui.trailerBtn.addEventListener("click", openTrailer);
+if (ui.trailerClose) ui.trailerClose.addEventListener("click", closeTrailer);
+if (ui.trailer) ui.trailer.addEventListener("click", (e) => { if (e.target === ui.trailer) closeTrailer(); });
 ui.codexFloat.addEventListener("click", () => { if (audio) audio.resume(); if (state === "playing") openCodex(); });
 ui.codexClose.addEventListener("click", closeCodex);
 if (ui.endCodex) ui.endCodex.addEventListener("click", () => { if (audio) audio.resume(); openCodex(); });
@@ -618,5 +636,5 @@ requestAnimationFrame(() => setTimeout(() => {
 window.__zhaoyin = {
   get world() { return world; }, get player() { return player; }, get state() { return state; }, get ready() { return ready; },
   get verdict() { return verdictKey; }, get auditUnlocked() { return unlockedAudit; }, get camera() { return camera; }, get scene() { return scene; }, get audio() { return audio; }, get renderer() { return renderer; },
-  openCodex, closeCodex, doSurvey, openVerdict, finishVerdict, takeShard, inspectStone, inspectSpot, inspectSpotText, inspectRemnant, inspectNewStone, closeInspect, closeVerdict, restartCase, startGame, toast
+  openCodex, closeCodex, doSurvey, openVerdict, finishVerdict, takeShard, inspectStone, inspectSpot, inspectSpotText, inspectRemnant, inspectNewStone, closeInspect, closeVerdict, restartCase, startGame, toast, openTrailer, closeTrailer
 };

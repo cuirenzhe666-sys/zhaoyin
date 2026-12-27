@@ -29,6 +29,23 @@ kbd{display:inline-block;min-width:1.5em;padding:.08em .4em;border:1px solid var
 .hint{font-size:12.5px;color:var(--muted);letter-spacing:.03em}
 .geo-stats{font:500 12px/1.5 var(--sans);color:var(--muted);margin-top:16px;letter-spacing:.06em}
 .geo-stats b{color:var(--jade);font-weight:600}
+/* —— 标题页：宣传片 —— */
+.title-buttons{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button.trailer-btn{display:inline-flex;align-items:center;gap:9px;min-height:50px;padding:0 24px;font:600 15px/1 var(--serif);letter-spacing:.16em;color:#f3e3c2;background:rgba(232,180,90,.08);border:1px solid var(--line);box-shadow:0 6px 0 rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.03)}
+button.trailer-btn:hover{background:rgba(232,180,90,.18);border-color:var(--gold)}
+button.trailer-btn .play-ico{font-size:11px;color:var(--gold);letter-spacing:0}
+button.trailer-btn small{font:600 11px/1 var(--sans);letter-spacing:.06em;color:var(--muted);border:1px solid var(--line-soft);border-radius:3px;padding:2px 5px}
+.trailer-modal{z-index:30}
+.trailer-card{width:min(1060px,100%);padding:22px 24px 20px;background:linear-gradient(165deg,#191b1f,#0c0d10);border:1px solid var(--line);border-radius:6px;box-shadow:0 30px 80px -20px #000,inset 0 0 0 1px rgba(255,255,255,.03);animation:modal-in .28s cubic-bezier(.2,.9,.3,1) both}
+.trailer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
+.trailer-head h2{margin-bottom:0;font:600 clamp(18px,2.4vw,24px)/1.35 var(--serif);letter-spacing:.08em;color:#f7eedb}
+#trailer-video{display:block;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line-soft);border-radius:4px;outline:none}
+.trailer-foot{margin-top:12px;font:400 12.5px/1.8 var(--sans);color:var(--muted);letter-spacing:.03em}
+@media (max-width:760px){
+  .trailer-card{padding:14px 12px 12px}
+  .trailer-head{flex-direction:column;gap:8px}
+  button.trailer-btn{min-height:46px;padding:0 18px;font-size:14px}
+}
 blockquote{margin-top:6px;padding:12px 16px;border-left:2px solid var(--gold);background:rgba(232,180,90,.06);font:400 14px/1.85 var(--serif);color:#e9dcc2}
 #end-quote{display:none}
 #end-quote.show{display:block}

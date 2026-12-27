@@ -30,10 +30,31 @@
           <li><b>裁决</b><span>科拉德说 / 森哈说 / 依宪重勘</span></li>
         </ul>
         <div class="title-actions">
-          <button id="btn-start" class="primary" type="button">受命启程</button>
+          <div class="title-buttons">
+            <button id="btn-start" class="primary" type="button">受命启程</button>
+            <button id="btn-trailer" class="trailer-btn" type="button"><span class="play-ico" aria-hidden="true">▶</span>观看宣传片<small>48″</small></button>
+          </div>
           <p class="hint">WASD 行走 · Shift 疾行 · 空格 跳 · 鼠标拖动转向 · E 检视 · Tab 法典 · R 重勘 · V 裁决</p>
         </div>
         <p class="geo-stats" id="geo-stats">正在构筑高模场景…</p>
+      </div>
+    </section>
+
+    <!-- 宣传片 -->
+    <section id="trailer-panel" class="modal trailer-modal" hidden aria-label="宣传片《肇垠纪事 · 第十四号界石》">
+      <div class="trailer-card">
+        <div class="trailer-head">
+          <div>
+            <p class="modal-kicker">PANDECTA · 文明语料工程 · 世界框架 v1.1</p>
+            <h2>宣传片 ·《肇垠纪事 · 第十四号界石》</h2>
+          </div>
+          <button type="button" class="ghost" id="trailer-close">关闭（Esc）</button>
+        </div>
+        <video id="trailer-video" controls playsinline preload="metadata" poster="./media/poster.jpg">
+          <source src="./media/zhaoyin-trailer.mp4" type="video/mp4">
+          你的浏览器不支持 HTML5 视频，可直接下载 <a href="./media/zhaoyin-trailer.mp4">zhaoyin-trailer.mp4</a>。
+        </video>
+        <p class="trailer-foot">48 秒 · 1280×720 · 24 fps · 2.39:1 遮幅 —— 全部画面由本页同一套 three.js 世界离线逐帧摄制，配乐纯代码合成：丰水盆地 → 森哈城 → 丰水渠十二闸桥 → 塔氏村宗祠 → 古河床带六石 → R14 连线重勘 → 双月夜。</p>
       </div>
     </section>
 

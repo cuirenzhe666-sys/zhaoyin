@@ -141,9 +141,15 @@ python -m http.server 8080 --directory public
 - 全部场景为程序化高模：圆角块面砌筑的森哈城（六门重檐城楼、角楼、鼓楼、女墙雉堞、城内环街民居与郭厢）、测影台圭表十二石柱、古河床带五石与坍岸残基、丰水渠十二闸桥与水面着色器、漕船、水轮磨坊、盐场、冶炉、128 株林木与草石，以及双月、晚霞与实时阴影；贴图均由 Canvas 程序化生成。
 - 建模细节：所有四坡屋顶为反宇凹曲面（近脊陡、近檐缓）并带翼角起翘与檐角外翘，配四条戗脊与翘角宝珠；民居带台基阶条石、柱础与檐下托木、石门套＋木门框＋门槛＋双铺首门环＋两级石阶，前后与山墙为带窗楣小披檐的格棂窗；树木为根部外扩的旋成树干＋三支主枝＋五团树冠，柳树另加冠缘下垂柳条。民居、桥栏与绞盘均用带朝向的矩形碰撞体，镜头遇墙自动拉近。
 
-## 宣传片《肇垠纪事 · 第十四号界石》
+## 游戏简介 · 宣传片《肇垠纪事 · 第十四号界石》
 
-[media/zhaoyin-trailer.mp4](media/zhaoyin-trailer.mp4)（1280×720 · 24 fps · 48 s · 2.39:1 遮幅）：全部画面由本仓库 three.js 世界离线逐帧摄制，配乐纯代码合成。分镜依次为丰水盆地远景、森哈城低掠、丰水渠越闸、塔氏村宗祠、古河床带六石、R14 连线重勘、双月夜俯瞰。摄制脚本与复现步骤见 [tools/trailer/README.md](tools/trailer/README.md)。
+[![《肇垠纪事 · 第十四号界石》48 秒宣传片封面](media/poster.jpg)](media/zhaoyin-trailer.mp4)
+
+**点上方封面观看 48 秒宣传片**（[media/zhaoyin-trailer.mp4](media/zhaoyin-trailer.mp4)，1280×720 · 24 fps · 2.39:1 遮幅 · 14.2 MB）。
+
+- 在线试玩页 <https://cuirenzhe666-sys.github.io/zhaoyin/> 的标题屏新增了 **「▶ 观看宣传片 48″」** 按钮：点开即在弹层内播放（成片副本位于 [public/media/zhaoyin-trailer.mp4](public/media/zhaoyin-trailer.mp4)，随 Pages 一起发布），按 Esc 或点遮罩关闭，点「受命启程」会自动停片。
+- 全片画面由本仓库 `public/` 的 three.js 世界**离线逐帧**摄制（1152 帧），无任何外部素材；配乐由 `tools/trailer/score.mjs` 纯代码合成。
+- 七镜分镜：丰水盆地远景 → 森哈城绕城低掠 → 丰水渠越闸飞行 → 塔氏村宗祠 → 古河床带六石 → R14 连线重勘 → 双月夜俯瞰盆地。摄制脚本（`film.js`、`capture.mjs`、`score.mjs`）与复现步骤见 [tools/trailer/README.md](tools/trailer/README.md)。
 
 ## 许可
 
