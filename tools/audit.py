@@ -52,7 +52,7 @@ MIN_CHARS = {
 EXPECTED_MODULE_COUNTS = {"A": 7, "B": 8, "C": 8, "D": 6, "E": 5, "F": 6, "G": 10, "H": 6, "I": 8, "J": 20}
 
 LICENSE_SHA256 = "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
-ARCHIVE_10_SHA256 = "5b8b743c4706d8531e1275d3748b67d1637489af9f3b3f3d148080f7e5ccdf31"
+ARCHIVE_10_SHA256 = "865eacbc33a529743566c45cf4af861e0be8393b6a9ff3c7c675088e2027bca3"
 
 CONSTITUTION_REL = "world/constitution/世界宪法-1.1.md"
 ARCHIVE_10_REL = "world/archive/v1.0/世界宪法-1.0-锚点汇编.md"
@@ -230,7 +230,9 @@ def load_module(path: pathlib.Path, name_prefix: str):
 
 
 def sha256_of(path: pathlib.Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # 先归一化为 LF 再哈希：避免 Windows autocrlf 工作区（CRLF）与 Linux CI（LF）哈希不一致
+    data = path.read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 # ---------------------------------------------------------------------------

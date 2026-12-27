@@ -291,6 +291,16 @@ class AuditMutationTests(unittest.TestCase):
         self.assertTrue(errors, "索引已同步但报告未同步时，audit 不应判 PASS")
         self.assertTrue(all("终审报告" in e for e in errors), f"不应有其他错误：{errors}")
 
+    def test_27_archive_eol_normalization_and_tamper(self):
+        # 模拟 Windows core.autocrlf=true 检出：存档在磁盘上为 CRLF 时仍应 PASS
+        ap = self.repo / "world" / "archive" / "v1.0" / "世界宪法-1.0-锚点汇编.md"
+        raw = ap.read_bytes().replace(b"\r\n", b"\n")
+        ap.write_bytes(raw.replace(b"\n", b"\r\n"))
+        self.assertEqual(audit_mod.run_audit(self.repo), [], "CRLF 换行不应触发存档哈希误报")
+        # 真正改动一个非换行字符则必须被哈希锁拦截
+        ap.write_bytes(raw.replace("宪法".encode("utf-8"), "宪章".encode("utf-8"), 1))
+        self.assert_fails_with("存档")
+
 
 if __name__ == "__main__":
     unittest.main()
