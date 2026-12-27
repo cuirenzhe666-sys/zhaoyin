@@ -1,0 +1,33 @@
+name: audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check sync of ref_ids, index.json and world/README.md
+        run: python tools/sync_index.py --check
+
+      - name: Run full library audit
+        run: python tools/audit.py
+
+      - name: Run mutation tests
+        run: python -m unittest discover -s tests -v
