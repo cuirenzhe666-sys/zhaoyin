@@ -123,6 +123,8 @@ python -m unittest discover -s tests
 
 仓库内的 [public/index.html](public/index.html) 是按 **1.1 定稿世界框架**制作的 three.js 程序化 3D 勘界游戏：几何坐标、界石位次、残篇落点全部由 `world/geo/senha_survey.json`、`world/canon/` 与 `world/constitution/世界宪法-1.1.md` 换算而来，three.js r170 已随仓库放在 `public/vendor/`，无需联网或安装依赖。
 
+**在线试玩（GitHub Pages）**：<https://cuirenzhe666-sys.github.io/zhaoyin/> —— 由 `.github/workflows/pages.yml` 在每次 `public/` 更新时自动发布。
+
 **运行**（ES 模块需经本机 HTTP 服务打开，不能直接双击 `file://`）：
 
 ```bash
