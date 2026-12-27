@@ -617,6 +617,6 @@ requestAnimationFrame(() => setTimeout(() => {
 // 供自动测试与调试读取（不用于游戏逻辑）
 window.__zhaoyin = {
   get world() { return world; }, get player() { return player; }, get state() { return state; }, get ready() { return ready; },
-  get verdict() { return verdictKey; }, get auditUnlocked() { return unlockedAudit; }, get camera() { return camera; }, get scene() { return scene; }, get audio() { return audio; },
+  get verdict() { return verdictKey; }, get auditUnlocked() { return unlockedAudit; }, get camera() { return camera; }, get scene() { return scene; }, get audio() { return audio; }, get renderer() { return renderer; },
   openCodex, closeCodex, doSurvey, openVerdict, finishVerdict, takeShard, inspectStone, inspectSpot, inspectSpotText, inspectRemnant, inspectNewStone, closeInspect, closeVerdict, restartCase, startGame, toast
 };
