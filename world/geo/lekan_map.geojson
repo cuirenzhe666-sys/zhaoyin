@@ -1,0 +1,869 @@
+{
+  "type": "FeatureCollection",
+  "name": "PANDECTA 雷坎陆五大区与第十四号界石勘界图",
+  "crs_note": "RFC 7946 经纬预览映射（公式见 space_reference.json）；精确坐标请用 REK-1 *.json",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "科拉德大区",
+        "latin": "Kolader",
+        "kind": "region",
+        "area_km2": 125078.0,
+        "entry_id": "GEO-R1-003"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.35993,
+              34.092413
+            ],
+            [
+              112.891757,
+              34.092413
+            ],
+            [
+              112.958639,
+              34.018483
+            ],
+            [
+              113.092403,
+              33.870622
+            ],
+            [
+              112.958639,
+              33.722762
+            ],
+            [
+              113.092403,
+              33.574902
+            ],
+            [
+              112.980933,
+              33.353112
+            ],
+            [
+              111.777061,
+              32.613812
+            ],
+            [
+              109.993546,
+              32.428987
+            ],
+            [
+              108.43297,
+              32.891049
+            ],
+            [
+              107.764152,
+              34.184825
+            ],
+            [
+              107.987092,
+              35.386188
+            ],
+            [
+              109.324728,
+              35.663426
+            ],
+            [
+              110.662364,
+              35.478601
+            ],
+            [
+              112.668818,
+              34.554475
+            ],
+            [
+              113.35993,
+              34.240273
+            ],
+            [
+              113.35993,
+              34.092413
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "科拉德城",
+        "kind": "capital",
+        "region": "科拉德大区"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.0,
+          34.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "维洛尔大区",
+        "latin": "Welur",
+        "kind": "region",
+        "area_km2": 84076.0,
+        "entry_id": "GEO-R1-004"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.35993,
+              34.092413
+            ],
+            [
+              113.35993,
+              34.240273
+            ],
+            [
+              112.668818,
+              34.554475
+            ],
+            [
+              110.662364,
+              35.478601
+            ],
+            [
+              111.108243,
+              36.402726
+            ],
+            [
+              113.337636,
+              36.587551
+            ],
+            [
+              115.56703,
+              36.217901
+            ],
+            [
+              115.678499,
+              34.7393
+            ],
+            [
+              115.121151,
+              34.554475
+            ],
+            [
+              114.273981,
+              34.36965
+            ],
+            [
+              113.828103,
+              34.258755
+            ],
+            [
+              113.35993,
+              34.092413
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "维洛尔城",
+        "kind": "capital",
+        "region": "维洛尔大区"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.824876,
+          35.312258
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "阔尔玛大区",
+        "latin": "Koloma",
+        "kind": "region",
+        "area_km2": 62700.0,
+        "entry_id": "GEO-R1-005"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              107.987092,
+              35.386188
+            ],
+            [
+              109.324728,
+              35.663426
+            ],
+            [
+              110.662364,
+              35.478601
+            ],
+            [
+              111.108243,
+              36.402726
+            ],
+            [
+              110.216485,
+              37.326852
+            ],
+            [
+              107.764152,
+              37.511677
+            ],
+            [
+              106.872395,
+              36.402726
+            ],
+            [
+              107.987092,
+              35.386188
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "阔尔玛城",
+        "kind": "capital",
+        "region": "阔尔玛大区"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.413904,
+          36.088524
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "阿舒恩大区",
+        "latin": "Arusen",
+        "kind": "region",
+        "area_km2": 23352.0,
+        "entry_id": "GEO-R1-006"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.273981,
+              34.36965
+            ],
+            [
+              114.764448,
+              34.240273
+            ],
+            [
+              115.45556,
+              34.36965
+            ],
+            [
+              116.235848,
+              34.831713
+            ],
+            [
+              116.793196,
+              35.386188
+            ],
+            [
+              117.016135,
+              36.402726
+            ],
+            [
+              116.235848,
+              36.772376
+            ],
+            [
+              115.56703,
+              36.217901
+            ],
+            [
+              115.678499,
+              34.7393
+            ],
+            [
+              115.121151,
+              34.554475
+            ],
+            [
+              114.273981,
+              34.36965
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "阿舒恩城",
+        "kind": "capital",
+        "region": "阿舒恩大区"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.923733,
+          35.164398
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "森哈大区",
+        "latin": "Senha",
+        "kind": "region",
+        "area_km2": 21864.0,
+        "entry_id": "GEO-R1-001"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              112.891757,
+              34.092413
+            ],
+            [
+              113.35993,
+              34.092413
+            ],
+            [
+              113.828103,
+              34.258755
+            ],
+            [
+              114.273981,
+              34.36965
+            ],
+            [
+              114.764448,
+              34.240273
+            ],
+            [
+              115.299502,
+              33.889105
+            ],
+            [
+              114.987387,
+              33.40856
+            ],
+            [
+              114.630684,
+              33.001944
+            ],
+            [
+              114.073336,
+              33.131322
+            ],
+            [
+              113.783515,
+              33.094357
+            ],
+            [
+              113.203872,
+              33.168287
+            ],
+            [
+              112.980933,
+              33.353112
+            ],
+            [
+              113.092403,
+              33.574902
+            ],
+            [
+              112.958639,
+              33.722762
+            ],
+            [
+              113.092403,
+              33.870622
+            ],
+            [
+              112.958639,
+              34.018483
+            ],
+            [
+              112.891757,
+              34.092413
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "森哈城",
+        "kind": "capital",
+        "region": "森哈大区"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.672045,
+          33.574902
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "维洛尔河下游界河段",
+        "kind": "river",
+        "length_km": 96.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            112.891757,
+            34.092413
+          ],
+          [
+            112.958639,
+            34.018483
+          ],
+          [
+            113.092403,
+            33.870622
+          ],
+          [
+            112.958639,
+            33.722762
+          ],
+          [
+            113.092403,
+            33.574902
+          ],
+          [
+            112.980933,
+            33.353112
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "丰水渠",
+        "kind": "canal",
+        "length_km": 96.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            112.914051,
+            34.07393
+          ],
+          [
+            113.24846,
+            33.870622
+          ],
+          [
+            113.582869,
+            33.574902
+          ],
+          [
+            113.582869,
+            33.436889
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "四十二公里古河床镇界石线",
+        "kind": "boundary_stone_line"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            112.891757,
+            34.092413
+          ],
+          [
+            113.35993,
+            34.092413
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "第十二号镇界石",
+        "kind": "boundary_stone",
+        "no": 12,
+        "status": "存"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.902904,
+          34.092413
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "第十三号镇界石",
+        "kind": "boundary_stone",
+        "no": 13,
+        "status": "存（旧曾内徙零点四公里）"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.99208,
+          34.088716
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "第十五号镇界石",
+        "kind": "boundary_stone",
+        "no": 15,
+        "status": "存（旧曾外徙零点八公里）"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.170432,
+          34.099806
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "第十六号镇界石",
+        "kind": "boundary_stone",
+        "no": 16,
+        "status": "存"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.259607,
+          34.092413
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "第十七号镇界石",
+        "kind": "boundary_stone",
+        "no": 17,
+        "status": "存"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.348783,
+          34.092413
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "第十四号补界法定位置 R14",
+        "kind": "legal_backfill"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.081256,
+          34.094261
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "科拉德志记旧石位 C14",
+        "kind": "recorded_old_pos"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.067879,
+          34.106274
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "森哈志记旧石位 S14",
+        "kind": "recorded_old_pos"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.096862,
+          34.081323
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "沙头洲（第一号沙洲）",
+        "kind": "sandbar",
+        "status": "归属存疑"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.012573,
+              33.959605
+            ],
+            [
+              113.023247,
+              33.948914
+            ],
+            [
+              113.032637,
+              33.937426
+            ],
+            [
+              113.031781,
+              33.936893
+            ],
+            [
+              113.021107,
+              33.947584
+            ],
+            [
+              113.011717,
+              33.959072
+            ],
+            [
+              113.012573,
+              33.959605
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "中泓洲（第二号沙洲）",
+        "kind": "sandbar",
+        "status": "归属存疑"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              112.979288,
+              33.744759
+            ],
+            [
+              112.973477,
+              33.729701
+            ],
+            [
+              112.965911,
+              33.715187
+            ],
+            [
+              112.964743,
+              33.715551
+            ],
+            [
+              112.970554,
+              33.73061
+            ],
+            [
+              112.97812,
+              33.745123
+            ],
+            [
+              112.979288,
+              33.744759
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "南尾洲（第三号沙洲）",
+        "kind": "sandbar",
+        "status": "归属存疑"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.067173,
+              33.52355
+            ],
+            [
+              113.060197,
+              33.507938
+            ],
+            [
+              113.051739,
+              33.49284
+            ],
+            [
+              113.050751,
+              33.493181
+            ],
+            [
+              113.057727,
+              33.508792
+            ],
+            [
+              113.066185,
+              33.523891
+            ],
+            [
+              113.067173,
+              33.52355
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "岑珠岛",
+        "kind": "island",
+        "area_km2": 1840
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.012908,
+          32.244162
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "黑礁岛",
+        "kind": "island",
+        "area_km2": 320
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.678499,
+          33.445525
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "白帆岛",
+        "kind": "island",
+        "area_km2": 26800
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.694635,
+          34.554475
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "三桅岛",
+        "kind": "island",
+        "area_km2": 19500
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          122.924028,
+          31.597274
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "雾屿岛",
+        "kind": "island",
+        "area_km2": 31200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.796423,
+          38.805452
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "盐丘岛",
+        "kind": "island",
+        "area_km2": 15600
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.318274,
+          29.564198
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "玄武岛",
+        "kind": "island",
+        "area_km2": 12400
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.337636,
+          26.052521
+        ]
+      }
+    }
+  ]
+}
