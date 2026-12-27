@@ -119,6 +119,25 @@ python -m unittest discover -s tests
   - `lekan_map.geojson`：供 GIS 预览的经纬度近似映射要素（`properties.kind` 区分 region / capital / river / canal / boundary_stone / legal_backfill / recorded_old_pos / sandbar / island）；精确逻辑请读上述 `.json` 中的 REK-1 公里坐标。
 - **第十四号界石核心玩法数据**：`stone_14_dispute` 将**法定补石施工位置** `R14 = (97.0, 10.2)`（T13–T15 中点，`CON-C-02` 法定先行）与**失石前历史原位** `C14 = (95.8, 11.5)`（科拉德志记）、`S14 = (98.4, 8.8)`（森哈志记，三序存疑）分离存储。游戏可让玩家按 R14 合法立石通关行政任务，同时勘查 C14/S14 古河床堤岸证据解开旧田赋追偿之谜。
 
+## 3D 勘界游戏《肇垠纪事 · 第十四号界石》
+
+仓库内的 [public/index.html](public/index.html) 是按 **1.1 定稿世界框架**制作的 three.js 程序化 3D 勘界游戏：几何坐标、界石位次、残篇落点全部由 `world/geo/senha_survey.json`、`world/canon/` 与 `world/constitution/世界宪法-1.1.md` 换算而来，three.js r170 已随仓库放在 `public/vendor/`，无需联网或安装依赖。
+
+**运行**（ES 模块需经本机 HTTP 服务打开，不能直接双击 `file://`）：
+
+```bash
+python -m http.server 8080 --directory public
+# 或：npx serve public -l 8080
+# 浏览器访问 http://127.0.0.1:8080/index.html
+```
+
+**玩法**：自森哈城北门启程 → 验看五座存界石（第十二、十三、十五、十六、十七号）与 R14 基槽 → 寻回八篇语料残篇（Tab 开合法典）→ 按 `CON-C-02`、`CON-I-04` 在 R14 法定补位重勘立石 → 勘界台终裁：科拉德说（C14）、森哈说（S14）或依宪重勘（正解，解锁终裁附录 `AUD-P1-001`）。操作：WASD 行走、Shift 疾行、空格跳、E 检视、Tab 法典、R 连线重勘、V 裁决；鼠标拖动转向、滚轮缩放。
+
+**缩尺与建模说明**：
+
+- 世界坐标按 **REK-1：1 公里 = 4 公尺**换算（原点即科拉德古观象台，游戏世界以森哈测区为中心），界石与残篇相对方位严格对应测绘底本；河道、丰水渠槽、城墙、街巷等**横向尺寸为适合第三人称行走视角已按比例放大**，非 1:1 还原。
+- 全部场景为程序化高模：圆角块面砌筑的森哈城（六门重檐城楼、角楼、鼓楼、女墙雉堞、城内环街民居与郭厢）、测影台圭表十二石柱、古河床带五石与坍岸残基、丰水渠十二闸桥与水面着色器、漕船、水轮磨坊、盐场、冶炉、128 株林木与草石，以及双月、晚霞与实时阴影；贴图均由 Canvas 程序化生成。
+
 ## 许可
 
 本仓库世界设定文本、空间数据与配套校验工具以 **CC BY 4.0** 发布（全文见根目录 [LICENSE](LICENSE) 与 [world/LICENSE.md](world/LICENSE.md)）：可自由复制、分发、改编，须署名「PANDECTA 文明语料工程 · 肇垠纪事」并标明修改。
