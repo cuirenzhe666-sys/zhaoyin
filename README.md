@@ -151,6 +151,18 @@ python -m http.server 8080 --directory public
 - 全片画面由本仓库 `public/` 的 three.js 世界**离线逐帧**摄制（1152 帧），无任何外部素材；配乐由 `tools/trailer/score.mjs` 纯代码合成。
 - 七镜分镜：丰水盆地远景 → 森哈城绕城低掠 → 丰水渠越闸飞行 → 塔氏村宗祠 → 古河床带六石 → R14 连线重勘 → 双月夜俯瞰盆地。摄制脚本（`film.js`、`capture.mjs`、`score.mjs`）与复现步骤见 [tools/trailer/README.md](tools/trailer/README.md)。
 
+## 概念片 ·《肇垠纪事 · 世界框架 v1.1》
+
+[![《肇垠纪事 · 世界框架 v1.1》128 秒原创概念片封面（森哈城轴测全景）](media/poster-framework-v1.1.jpg)](media/zhaoyin-framework-v1.1-film.mp4)
+
+**点上方封面观看 128 秒原创概念片**（[media/zhaoyin-framework-v1.1-film.mp4](media/zhaoyin-framework-v1.1-film.mp4)，1920×1080 · 24 fps · 2.39:1 遮幅 · H.264 + AAC · 44.0 MB）。
+
+- 与 48 秒游戏宣传片相互独立：不复用其镜头、配乐或分镜，只按 v1.1 世界宪法与 canon 语料重新制作。主题是「把文明写成可以被校验的文字」。
+- 全片画面由 Canvas 2D 纯程序化逐帧渲染（3,072 帧），无任何外部图片、视频或音频素材；配乐由 `score-v2.mjs` 纯代码合成。
+- 十章：序 → 01 宇宙 → 02 历法 → 03 法度 → 04 疆域 → 05 城郭（森哈城轴测全景）→ 06 人物（两段舞台式对白《界石书》《穆拉港》）→ 07 史料（三序裁决与「存疑」印）→ 08 案例（第十四号界石 R14 中分复原）→ 09 校验（终审 PASS）→ 片尾。
+- 事实、数字、坐标、名称均出自 v1.1 语料与数据；人物对白为演绎，画面内逐段标注「依据原文演绎」与出处（`FOL-P1-002`、`BIO-P1-005`，其中「米娜」为演绎称谓）。
+- 摄制脚本（`film.js`、`data.js`、`index.html`、`capture.mjs`、`score-v2.mjs`）与复现步骤见 [tools/film-v1.1/README.md](tools/film-v1.1/README.md)。
+
 ## 许可
 
 本仓库世界设定文本、空间数据与配套校验工具以 **CC BY 4.0** 发布（全文见根目录 [LICENSE](LICENSE) 与 [world/LICENSE.md](world/LICENSE.md)）：可自由复制、分发、改编，须署名「PANDECTA 文明语料工程 · 肇垠纪事」并标明修改。
